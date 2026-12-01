@@ -25,15 +25,20 @@ public class ProfilePictureStorageService {
 
     public ProfilePictureStorageService(FileStorageProperties fileStorageProperties,
             FileValidationService fileValidationService, ImageProcessingService imageProcessingService) {
-        if (fileStorageProperties.getProfilePictureLocation().trim().isEmpty()) {
-            throw new RuntimeException("Storage location can't be empty.");
+        String location = fileStorageProperties.getProfilePictureLocation();
+
+        if (location == null || location.isBlank()) {
+            throw new IllegalArgumentException("Storage location can't be empty.");
         }
 
-        this.profilePictureRootLocation = Paths.get(fileStorageProperties.getProfilePictureLocation());
-        init();
+        this.profilePictureRootLocation = Paths.get(fileStorageProperties.getProfilePictureLocation())
+                .toAbsolutePath()
+                .normalize();
 
         this.fileValidationService = fileValidationService;
         this.imageProcessingService = imageProcessingService;
+
+        init();
     }
 
     public void init() {
@@ -47,14 +52,7 @@ public class ProfilePictureStorageService {
     public void storeProfilePicture(MultipartFile file, String filename) {
         fileValidationService.validate(file, FileTypeEnum.IMAGE);
 
-        Path destinationFile = profilePictureRootLocation
-                .resolve(filename)
-                .normalize()
-                .toAbsolutePath();
-
-        if (!destinationFile.getParent().equals(profilePictureRootLocation.toAbsolutePath())) {
-            throw new RuntimeException("Cannot store the file outside current directory.");
-        }
+        Path destinationFile = resolveProfilePicturePath(filename);
 
         imageProcessingService.validateDimensions(file);
         BufferedImage image = imageProcessingService.decode(file);
@@ -63,7 +61,7 @@ public class ProfilePictureStorageService {
 
     public Resource loadProfilePicture(String filename) {
         try {
-            Path filePath = this.profilePictureRootLocation.resolve(filename).normalize();
+            Path filePath = resolveProfilePicturePath(filename);
             Resource resource = new UrlResource(filePath.toUri());
 
             if (resource.exists() && resource.isReadable()) {
@@ -82,12 +80,29 @@ public class ProfilePictureStorageService {
         }
 
         try {
-            Path filePath = this.profilePictureRootLocation.resolve(filename).normalize();
-            if (Files.exists(filePath) && filePath.startsWith(this.profilePictureRootLocation)) {
+            Path filePath = resolveProfilePicturePath(filename);
+
+            if (Files.exists(filePath)) {
                 Files.delete(filePath);
             }
         } catch (IOException e) {
             System.err.println("Could not delete profile picture: " + filename);
         }
+    }
+
+    private Path resolveProfilePicturePath(String filename) {
+        if (filename == null || filename.isBlank()) {
+            throw new IllegalArgumentException("Filename cannot be empty.");
+        }
+
+        Path filePath = profilePictureRootLocation
+                .resolve(filename)
+                .normalize();
+
+        if (!filePath.startsWith(profilePictureRootLocation)) {
+            throw new RuntimeException("Cannot access files outside current directory.");
+        }
+
+        return filePath;
     }
 }
