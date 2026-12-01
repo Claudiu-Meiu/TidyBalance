@@ -33,16 +33,6 @@ public class FileValidationService {
         validateFileContent(file, filename, fileTypeEnum);
     }
 
-    public String extractNormalizedExtension(String filename) {
-        String extension = StringUtils.getFilenameExtension(filename);
-
-        if (extension == null) {
-            throw new IllegalArgumentException("Missing extension");
-        }
-
-        return extension.toLowerCase(Locale.ROOT);
-    }
-
     private void validateFileSize(MultipartFile file, FileTypeEnum fileTypeEnum) {
         switch (fileTypeEnum) {
             case IMAGE:
@@ -107,5 +97,15 @@ public class FileValidationService {
         if (!extensionMatchesMimeType) {
             throw new IllegalArgumentException("File extension does not match MIME type");
         }
+    }
+
+    private String extractNormalizedExtension(String filename) {
+        String extension = StringUtils.getFilenameExtension(filename);
+
+        if (extension == null) {
+            throw new IllegalArgumentException("Missing extension");
+        }
+
+        return extension.toLowerCase(Locale.ROOT);
     }
 }
