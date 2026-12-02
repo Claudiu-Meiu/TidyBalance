@@ -22,7 +22,7 @@ public class ImageProcessingService {
 
     private static final int MAX_IMAGE_WIDTH = 2048;
     private static final int MAX_IMAGE_HEIGHT = 2048;
-    private static final long MAX_IMAGE_PIXELS = 4_000_000L;
+    private static final long MAX_IMAGE_PIXELS = (long) MAX_IMAGE_WIDTH * MAX_IMAGE_HEIGHT;
 
     public void validateDimensions(MultipartFile file) {
         try (ImageInputStream input = ImageIO.createImageInputStream(file.getInputStream())) {
