@@ -85,7 +85,15 @@
             }
 
             <footer>
-              <button tuiButton type="submit" size="m" class="w-full">Submit</button>
+              <button
+                tuiButton
+                [loading]="isProfilePictureFormSubmitting"
+                type="submit"
+                size="m"
+                class="w-full"
+              >
+                Submit
+              </button>
             </footer>
           </form>
         </ng-template>

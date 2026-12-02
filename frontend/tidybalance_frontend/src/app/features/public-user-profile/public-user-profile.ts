@@ -1,4 +1,5 @@
 import { Component, inject, input, linkedSignal, OnInit, signal } from '@angular/core';
+import { finalize } from 'rxjs';
 import { FormGroup, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
@@ -17,7 +18,7 @@ import {
 } from '@taiga-ui/core';
 import { TuiCardLarge, TuiHeader } from '@taiga-ui/layout';
 import { Title } from '@angular/platform-browser';
-import { TuiAvatar, TuiFiles } from '@taiga-ui/kit';
+import { TuiAvatar, TuiFiles, TuiButtonLoading } from '@taiga-ui/kit';
 import { PublicUserProfileService } from './public-user-profile.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
@@ -38,6 +39,7 @@ import { RequestErrorFormInputIdentifier } from '../../app.validation-form-error
     TuiDataList,
     TuiDropdown,
     TuiError,
+    TuiButtonLoading,
   ],
   selector: 'app-public-user-profile',
   templateUrl: './public-user-profile.html',
@@ -83,6 +85,7 @@ export class PublicUserProfile implements OnInit {
 
   protected isProfilePictureMenuOpen = false;
   protected isUpdateProfilePictureDialogOpen = false;
+  protected isProfilePictureFormSubmitting = false;
 
   ngOnInit(): void {
     this.titleService.setTitle(`Profile - ${this.publicUserProfile().nickname}`);
@@ -103,34 +106,39 @@ export class PublicUserProfile implements OnInit {
 
     if (!profilePicture) return;
 
-    this.publicUserProfileService.updateProfilePicture(profilePicture).subscribe({
-      next: () => {
-        this.isUpdateProfilePictureDialogOpen = false;
+    this.isProfilePictureFormSubmitting = true;
 
-        const currentPublicUserProfile = this.publicUserProfile();
-        const newFilename = `${currentPublicUserProfile.publicUserId}.webp`;
+    this.publicUserProfileService
+      .updateProfilePicture(profilePicture)
+      .pipe(finalize(() => (this.isProfilePictureFormSubmitting = false)))
+      .subscribe({
+        next: () => {
+          this.isUpdateProfilePictureDialogOpen = false;
 
-        this.publicUserProfile.set({
-          ...currentPublicUserProfile,
-          profilePicture: newFilename,
-        });
+          const currentPublicUserProfile = this.publicUserProfile();
+          const newFilename = `${currentPublicUserProfile.publicUserId}.webp`;
 
-        this.profilePictureVersion.set(Date.now());
-
-        this.profilePictureForm.reset();
-      },
-      error: (error: HttpErrorResponse) => {
-        if (
-          error.status === HttpStatusCode.PayloadTooLarge ||
-          error.status === HttpStatusCode.UnsupportedMediaType ||
-          error.status === HttpStatusCode.BadRequest
-        ) {
-          this.profilePictureForm.controls.profilePictureFile.setErrors({
-            [this.requestErrorFormInputIdentifier.invalidProfilePicture]: true,
+          this.publicUserProfile.set({
+            ...currentPublicUserProfile,
+            profilePicture: newFilename,
           });
-        }
-      },
-    });
+
+          this.profilePictureVersion.set(Date.now());
+
+          this.profilePictureForm.reset();
+        },
+        error: (error: HttpErrorResponse) => {
+          if (
+            error.status === HttpStatusCode.PayloadTooLarge ||
+            error.status === HttpStatusCode.UnsupportedMediaType ||
+            error.status === HttpStatusCode.BadRequest
+          ) {
+            this.profilePictureForm.controls.profilePictureFile.setErrors({
+              [this.requestErrorFormInputIdentifier.invalidProfilePicture]: true,
+            });
+          }
+        },
+      });
   }
 
   protected removeProfilePicture(): void {
