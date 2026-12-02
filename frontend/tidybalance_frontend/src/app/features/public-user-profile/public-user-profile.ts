@@ -79,13 +79,16 @@ export class PublicUserProfile implements OnInit {
     {
       label: 'Remove',
       action: () =>
-        this.publicUserProfile().profilePicture !== null ? this.removeProfilePicture() : null,
+        this.publicUserProfile().profilePicture !== null
+          ? (this.isRemoveProfilePictureDialogOpen = true)
+          : null,
     },
   ];
 
   protected isProfilePictureMenuOpen = false;
   protected isUpdateProfilePictureDialogOpen = false;
-  protected isProfilePictureFormSubmitting = false;
+  protected isRemoveProfilePictureDialogOpen = false;
+  protected isSubmitting = false;
 
   ngOnInit(): void {
     this.titleService.setTitle(`Profile - ${this.publicUserProfile().nickname}`);
@@ -106,11 +109,11 @@ export class PublicUserProfile implements OnInit {
 
     if (!profilePicture) return;
 
-    this.isProfilePictureFormSubmitting = true;
+    this.isSubmitting = true;
 
     this.publicUserProfileService
       .updateProfilePicture(profilePicture)
-      .pipe(finalize(() => (this.isProfilePictureFormSubmitting = false)))
+      .pipe(finalize(() => (this.isSubmitting = false)))
       .subscribe({
         next: () => {
           this.isUpdateProfilePictureDialogOpen = false;
@@ -142,19 +145,26 @@ export class PublicUserProfile implements OnInit {
   }
 
   protected removeProfilePicture(): void {
-    this.publicUserProfileService.removeProfilePicture().subscribe({
-      next: () => {
-        const currentPublicUserProfile = this.publicUserProfile();
+    this.isSubmitting = true;
 
-        this.publicUserProfile.set({
-          ...currentPublicUserProfile,
-          profilePicture: null,
-        });
-      },
-      error: (err) => {
-        console.error('Error removing profile picture:', err);
-      },
-    });
+    this.publicUserProfileService
+      .removeProfilePicture()
+      .pipe(finalize(() => (this.isSubmitting = false)))
+      .subscribe({
+        next: () => {
+          const currentPublicUserProfile = this.publicUserProfile();
+
+          this.publicUserProfile.set({
+            ...currentPublicUserProfile,
+            profilePicture: null,
+          });
+
+          this.isRemoveProfilePictureDialogOpen = false;
+        },
+        error: (err) => {
+          console.error('Error removing profile picture:', err);
+        },
+      });
   }
 
   protected isOwnPublicProfile(): boolean {

@@ -32,10 +32,16 @@
           }
         </div>
 
+        <!-- Profile Picture Menu -->
         <ng-template #profilePictureDropdownView>
           <tui-data-list>
             <tui-opt-group>
-              @for (item of profilePictureMenuItems; track item) {
+              @for (
+                item of publicUserProfile().profilePicture
+                  ? profilePictureMenuItems
+                  : profilePictureMenuItems.slice(0, 1);
+                track item
+              ) {
                 <button
                   tuiOption
                   type="button"
@@ -85,17 +91,38 @@
             }
 
             <footer>
-              <button
-                tuiButton
-                [loading]="isProfilePictureFormSubmitting"
-                type="submit"
-                size="m"
-                class="w-full"
-              >
+              <button tuiButton [loading]="isSubmitting" type="submit" size="m" class="w-full">
                 Submit
               </button>
             </footer>
           </form>
+        </ng-template>
+
+        <!-- Remove Profile Picture -->
+        <ng-template
+          [(tuiDialog)]="isRemoveProfilePictureDialogOpen"
+          [tuiDialogOptions]="{ size: 's' }"
+          let-context
+        >
+          <header tuiHeader>
+            <hgroup tuiTitle>
+              <h2>Remove profile picture</h2>
+              <p>Are you sure you want to reset your current profile picture?</p>
+            </hgroup>
+          </header>
+
+          <footer>
+            <button
+              (click)="removeProfilePicture()"
+              tuiButton
+              [loading]="isSubmitting"
+              type="submit"
+              size="m"
+              class="w-full"
+            >
+              Remove
+            </button>
+          </footer>
         </ng-template>
 
         <header tuiHeader="h3">
