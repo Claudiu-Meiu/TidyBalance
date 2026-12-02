@@ -5,6 +5,12 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.claudiumeiu.tidybalance_backend.file.file_processing.exception.ImageDimensionsTooLargeException;
+import com.claudiumeiu.tidybalance_backend.file.file_validation.exception.EmptyFileException;
+import com.claudiumeiu.tidybalance_backend.file.file_validation.exception.FileExtensionDoesNotMatchMimeTypeException;
+import com.claudiumeiu.tidybalance_backend.file.file_validation.exception.FileSizeTooBigException;
+import com.claudiumeiu.tidybalance_backend.file.file_validation.exception.FilenameNotAllowedException;
+import com.claudiumeiu.tidybalance_backend.file.file_validation.exception.MimeTypeNotAllowedException;
 import com.claudiumeiu.tidybalance_backend.user.exception.IncorrectPasswordException;
 import com.claudiumeiu.tidybalance_backend.user.exception.NewPasswordMustBeDifferentException;
 import com.claudiumeiu.tidybalance_backend.user.exception.RetypedNewPasswordDoesntMatchException;
@@ -57,6 +63,28 @@ public class GlobalExceptionHandler {
                 return problem;
         }
 
+        private static ProblemDetail contentTooLarge(RuntimeException exception, String code) {
+                ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                                HttpStatus.CONTENT_TOO_LARGE,
+                                exception.getMessage());
+
+                problem.setTitle("Content Too Large");
+                problem.setProperty("code", code);
+
+                return problem;
+        }
+
+        private static ProblemDetail unsupportedMediaType(RuntimeException exception, String code) {
+                ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                                HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                                exception.getMessage());
+
+                problem.setTitle("Unsupported Media Type");
+                problem.setProperty("code", code);
+
+                return problem;
+        }
+
         @ExceptionHandler(IncorrectPasswordException.class)
         public ProblemDetail handleIncorrectPassword(IncorrectPasswordException exception) {
                 return unauthorized(exception, "INCORRECT_PASSWORD");
@@ -90,5 +118,37 @@ public class GlobalExceptionHandler {
         public ProblemDetail handlePublicUserProfileNotFound(
                         PublicUserProfileNotFoundException exception) {
                 return notFound(exception, "USER_ID_NOT_FOUND");
+        }
+
+        @ExceptionHandler(EmptyFileException.class)
+        public ProblemDetail handleEmptyFile(EmptyFileException exception) {
+                return badRequest(exception, "EMPTY_FILE");
+        }
+
+        @ExceptionHandler(FileSizeTooBigException.class)
+        public ProblemDetail handleFileSizeTooBig(FileSizeTooBigException exception) {
+                return contentTooLarge(exception, "FILE_SIZE_TOO_BIG");
+        }
+
+        @ExceptionHandler(FilenameNotAllowedException.class)
+        public ProblemDetail handleFilenameNotAllowed(FilenameNotAllowedException exception) {
+                return badRequest(exception, "FILENAME_NOT_ALLOWED");
+        }
+
+        @ExceptionHandler(MimeTypeNotAllowedException.class)
+        public ProblemDetail handleMimeTypeNotAllowed(MimeTypeNotAllowedException exception) {
+                return unsupportedMediaType(exception, "MIME_TYPE_NOT_ALLOWED");
+        }
+
+        @ExceptionHandler(FileExtensionDoesNotMatchMimeTypeException.class)
+        public ProblemDetail handleFileExtensionDoesNotMatchMimeType(
+                        FileExtensionDoesNotMatchMimeTypeException exception) {
+                return badRequest(exception, "FILE_EXTENSION_DOES_NOT_MATCH_MIME_TYPE");
+        }
+
+        @ExceptionHandler(ImageDimensionsTooLargeException.class)
+        public ProblemDetail handleImageDimensionsTooLarge(
+                        ImageDimensionsTooLargeException exception) {
+                return badRequest(exception, "IMAGE_DIMENSIONS_TOO_LARGE");
         }
 }

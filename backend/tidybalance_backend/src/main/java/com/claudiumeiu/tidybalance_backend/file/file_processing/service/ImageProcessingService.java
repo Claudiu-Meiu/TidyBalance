@@ -15,6 +15,8 @@ import javax.imageio.stream.ImageInputStream;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.claudiumeiu.tidybalance_backend.file.file_processing.exception.ImageDimensionsTooLargeException;
+
 @Service
 public class ImageProcessingService {
 
@@ -41,7 +43,7 @@ public class ImageProcessingService {
                 if (width > MAX_IMAGE_WIDTH
                         || height > MAX_IMAGE_HEIGHT
                         || (long) width * height > MAX_IMAGE_PIXELS) {
-                    throw new IllegalArgumentException("Image dimensions are too large");
+                    throw new ImageDimensionsTooLargeException();
                 }
             } finally {
                 reader.dispose();

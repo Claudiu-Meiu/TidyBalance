@@ -10,6 +10,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.claudiumeiu.tidybalance_backend.file.file_validation.exception.EmptyFileException;
+import com.claudiumeiu.tidybalance_backend.file.file_validation.exception.FileExtensionDoesNotMatchMimeTypeException;
+import com.claudiumeiu.tidybalance_backend.file.file_validation.exception.FileSizeTooBigException;
+import com.claudiumeiu.tidybalance_backend.file.file_validation.exception.FilenameNotAllowedException;
+import com.claudiumeiu.tidybalance_backend.file.file_validation.exception.MimeTypeNotAllowedException;
 import com.claudiumeiu.tidybalance_backend.file.file_validation.model.FileTypeEnum;
 
 @Service
@@ -23,7 +28,7 @@ public class FileValidationService {
 
     public void validate(MultipartFile file, FileTypeEnum fileTypeEnum) {
         if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("Empty file not allowed");
+            throw new EmptyFileException();
         }
 
         String filename = file.getOriginalFilename();
@@ -37,7 +42,7 @@ public class FileValidationService {
         switch (fileTypeEnum) {
             case IMAGE:
                 if (file.getSize() > MAX_IMAGE_FILE_SIZE) {
-                    throw new IllegalArgumentException("Image size is too big");
+                    throw new FileSizeTooBigException("Image size is too big");
                 }
                 break;
         }
@@ -45,15 +50,15 @@ public class FileValidationService {
 
     private void validateFilename(String filename, FileTypeEnum fileTypeEnum) {
         if (filename == null || filename.isBlank()) {
-            throw new IllegalArgumentException("Invalid filename");
+            throw new FilenameNotAllowedException("Invalid filename");
         }
 
         if (filename.indexOf('\0') >= 0) {
-            throw new IllegalArgumentException("Null byte detected");
+            throw new FilenameNotAllowedException("Null byte detected");
         }
 
         if (filename.contains(":")) {
-            throw new IllegalArgumentException("Colon not allowed");
+            throw new FilenameNotAllowedException("Colon not allowed");
         }
 
         Set<String> allowedExtensions = switch (fileTypeEnum) {
@@ -63,7 +68,7 @@ public class FileValidationService {
         String extension = extractNormalizedExtension(filename);
 
         if (!allowedExtensions.contains(extension)) {
-            throw new IllegalArgumentException("Extension not allowed");
+            throw new FilenameNotAllowedException("Extension not allowed");
         }
     }
 
@@ -82,7 +87,7 @@ public class FileValidationService {
         }
 
         if (!allowedMimeTypes.contains(mediaType)) {
-            throw new IllegalArgumentException("MIME type not allowed");
+            throw new MimeTypeNotAllowedException();
         }
 
         boolean extensionMatchesMimeType = switch (fileTypeEnum) {
@@ -95,7 +100,7 @@ public class FileValidationService {
         };
 
         if (!extensionMatchesMimeType) {
-            throw new IllegalArgumentException("File extension does not match MIME type");
+            throw new FileExtensionDoesNotMatchMimeTypeException();
         }
     }
 
