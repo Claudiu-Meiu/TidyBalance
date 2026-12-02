@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable, tap } from 'rxjs';
-import { AppRoutesApiEnum } from '../../app.routes-api.enum';
+import { BackendApiEnum } from '../../backend-api.enum';
 import { CurrentUser } from '../auth/current-user.model';
 import { UserStateService } from '../auth/user-state.service';
 
@@ -36,24 +36,24 @@ export class AccountService {
   private userStateService = inject(UserStateService);
 
   register(request: RegisterRequest): Observable<void> {
-    return this.http.post<void>(AppRoutesApiEnum.API_USERS_ACCOUNT_REGISTER, request);
+    return this.http.post<void>(BackendApiEnum.API_USERS_ACCOUNT_REGISTER, request);
   }
 
   changePassword(request: ChangeUserPasswordRequest): Observable<void> {
-    return this.http.patch<void>(AppRoutesApiEnum.API_USERS_ACCOUNT_PASSWORD, request);
+    return this.http.patch<void>(BackendApiEnum.API_USERS_ACCOUNT_PASSWORD, request);
   }
 
   changeNickname(request: ChangeUserNicknameRequest): Observable<CurrentUser> {
     return this.http
-      .patch<CurrentUser>(AppRoutesApiEnum.API_USERS_ACCOUNT_NICKNAME, request)
+      .patch<CurrentUser>(BackendApiEnum.API_USERS_ACCOUNT_NICKNAME, request)
       .pipe(tap({ next: (updatedUser) => this.userStateService.setUser(updatedUser) }));
   }
 
   changeUsername(request: ChangeUserUsernameRequest): Observable<void> {
-    return this.http.patch<void>(AppRoutesApiEnum.API_USERS_ACCOUNT_USERNAME, request);
+    return this.http.patch<void>(BackendApiEnum.API_USERS_ACCOUNT_USERNAME, request);
   }
 
   deleteAccount(request: DeleteUserAccountRequest): Observable<void> {
-    return this.http.delete<void>(AppRoutesApiEnum.API_USERS_ACCOUNT, { body: request });
+    return this.http.delete<void>(BackendApiEnum.API_USERS_ACCOUNT, { body: request });
   }
 }

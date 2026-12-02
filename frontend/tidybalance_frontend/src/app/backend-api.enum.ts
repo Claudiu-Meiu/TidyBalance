@@ -1,4 +1,4 @@
-export enum AppRoutesApiEnum {
+export enum BackendApiEnum {
   API_USERS_AUTH_ME = '/api/users/auth/me',
   API_USERS_AUTH_LOGIN = '/api/users/auth/login',
   API_USERS_AUTH_LOGOUT = '/api/users/auth/logout',

@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { CurrentUser } from './current-user.model';
-import { AppRoutesApiEnum } from '../../app.routes-api.enum';
+import { BackendApiEnum } from '../../backend-api.enum';
 import { UserStateService } from './user-state.service';
 
 interface LoginRequest {
@@ -18,7 +18,7 @@ export class AuthService {
 
   me(): Observable<CurrentUser> {
     return this.http
-      .get<CurrentUser>(AppRoutesApiEnum.API_USERS_AUTH_ME)
+      .get<CurrentUser>(BackendApiEnum.API_USERS_AUTH_ME)
       .pipe(tap({ next: (currentUser) => this.userStateService.setUser(currentUser) }));
   }
 
@@ -28,7 +28,7 @@ export class AuthService {
       .set('password', request.password)
       .set('remember-me', request.rememberMe.toString());
 
-    return this.http.post<void>(AppRoutesApiEnum.API_USERS_AUTH_LOGIN, body, {
+    return this.http.post<void>(BackendApiEnum.API_USERS_AUTH_LOGIN, body, {
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
       },
@@ -37,7 +37,7 @@ export class AuthService {
 
   logout(): Observable<void> {
     return this.http
-      .post<void>(AppRoutesApiEnum.API_USERS_AUTH_LOGOUT, {})
+      .post<void>(BackendApiEnum.API_USERS_AUTH_LOGOUT, {})
       .pipe(tap({ next: () => this.userStateService.clearUser() }));
   }
 }
