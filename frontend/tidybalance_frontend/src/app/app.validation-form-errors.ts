@@ -17,6 +17,7 @@ export enum RequestErrorFormInputIdentifier {
   nicknameTaken = 'nicknameTaken',
   usernameTaken = 'usernameTaken',
   serverUnavailable = 'serverUnavailable',
+  invalidProfilePicture = 'invalidProfilePicture',
 }
 
 // Custom Global Form Validation Errors Provider
@@ -35,6 +36,8 @@ export const provideCustomGlobalFormValidationErrors = () => ({
       "Retyped new password doesn't match.",
     [RequestErrorFormInputIdentifier.nicknameTaken]: 'Nickname is already taken.',
     [RequestErrorFormInputIdentifier.usernameTaken]: 'Username is already taken.',
+    [RequestErrorFormInputIdentifier.invalidProfilePicture]:
+      'Invalid profile picture. Please upload a valid JPG, JPEG, PNG, or WebP image smaller than 1 MB, with matching file extension and image format. Maximum dimensions: 2048 × 2048 pixels.',
   },
 });
 

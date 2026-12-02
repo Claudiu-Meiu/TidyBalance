@@ -65,21 +65,23 @@
             class="flex flex-col gap-6"
           >
             @if (!loadedProfilePictureFile()) {
-              <label tuiInputFiles>
-                <input
-                  accept="image/jpeg, image/png, image/webp"
-                  tuiInputFiles
-                  formControlName="profilePictureFile"
-                />
-              </label>
+              <div>
+                <label tuiInputFiles>
+                  <input tuiInputFiles formControlName="profilePictureFile" />
+                </label>
+                <tui-error formControlName="profilePictureFile" />
+              </div>
             }
 
             @if (loadedProfilePictureFile(); as file) {
-              <tui-file
-                size="l"
-                [file]="file"
-                (remove)="discardSelectedProfilePictureFileInputBtn()"
-              />
+              <div>
+                <tui-file
+                  size="l"
+                  [file]="file"
+                  (remove)="discardSelectedProfilePictureFileInputBtn()"
+                />
+                <tui-error formControlName="profilePictureFile" />
+              </div>
             }
 
             <footer>
